@@ -2292,6 +2292,79 @@ function loadAnalytics(){
   s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(S2S_GA_ID);
   document.head.appendChild(s);
   trackPage(currentPageId());
+  watchBehavior();
+}
+/* BEHAVIOR TRACKING — clicks, forms, bookings, errors and load time for GA4.
+   Runs only after the visitor accepts analytics cookies. Listeners are passive and events go by
+   beacon, so nothing waits on them. Form contents are never read or sent. */
+function track(name,params){
+  if(!s2sGaReady||typeof gtag!=='function'||getCookieConsent()!=='granted')return;
+  try{
+    var p={page_location:location.origin+location.pathname,transport_type:'beacon'};
+    for(var k in params)p[k]=params[k];
+    gtag('event',name,p);
+  }catch(e){}
+}
+function formName(f){
+  if(!f)return'form';
+  if(f.closest('#page-sbapp'))return'sb-application';
+  if(f.id==='nl-form')return'newsletter';
+  var page=currentPageId();
+  return page+(f.closest('#hf-co')||page==='companies'?'-company':'-military');
+}
+var s2sWatching=false;
+function watchBehavior(){
+  if(s2sWatching)return;
+  s2sWatching=true;
+  var opt={capture:true,passive:true};
+  var clicks=[];
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('a,button,[role="button"],[onclick]');
+    if(!el||el.closest('#cookie-banner'))return;
+    var label=(el.getAttribute('aria-label')||el.textContent||el.id||'').replace(/\s+/g,' ').trim().slice(0,80);
+    /* GA4 already counts links that leave the site as "click". */
+    if(!(el.tagName==='A'&&el.host&&el.host!==location.host))track(el.classList.contains('btn')||/(^|\s)btn/.test(el.className)?'cta_click':'button_click',{event_label:label});
+    var t=Date.now();
+    clicks=clicks.filter(function(c){return t-c.t<1200&&c.el===el});
+    clicks.push({t:t,el:el});
+    if(clicks.length>=4){track('rage_click',{event_label:label});clicks=[]}
+  },opt);
+  var open=[];
+  document.addEventListener('input',function(e){
+    var f=e.target.closest&&e.target.closest('form');
+    if(f&&open.indexOf(f)<0)open.push(f);
+  },opt);
+  document.addEventListener('invalid',function(e){track('form_error',{form_name:formName(e.target.form),field_name:e.target.name||''})},opt);
+  window.addEventListener('s2s:lead',function(e){open=open.filter(function(f){return formName(f)!==e.detail})});
+  window.addEventListener('pagehide',function(){open.forEach(function(f){track('form_abandon',{form_name:formName(f)})});open=[]});
+  window.addEventListener('error',function(e){
+    /* Other companies' scripts only report "Script error."; count this site's own. */
+    if(!e.message||e.message==='Script error.'||(e.filename&&e.filename.indexOf(location.origin)!==0))return;
+    track('exception',{description:String(e.message).slice(0,150),fatal:false});
+  });
+  window.addEventListener('unhandledrejection',function(e){track('exception',{description:String(e.reason&&e.reason.message||'unhandled rejection').slice(0,150),fatal:false})});
+  window.addEventListener('message',function(e){
+    if(e.origin==='https://calendly.com'&&e.data&&e.data.event==='calendly.event_scheduled')track('calendly_booked',{});
+  });
+  var sent=false;
+  function load(){
+    var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(!sent&&n&&n.duration>0){sent=true;track('page_load_time',{value:Math.round(n.duration)})}
+  }
+  if(document.readyState==='complete')load();else window.addEventListener('load',function(){setTimeout(load,0)});
+  /* The application form is ActiveCampaign's own; its thank-you message is the sign that it was sent. */
+  var app=document.getElementById('page-sbapp');
+  if(app&&window.MutationObserver){
+    var done=false;
+    new MutationObserver(function(_,ob){
+      var y=app.querySelector('._form-thank-you');
+      if(!done&&y&&y.offsetParent){done=true;ob.disconnect();lead('sb-application')}
+    }).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
+  }
+}
+function lead(name){
+  track('generate_lead',{form_name:name});
+  try{window.dispatchEvent(new CustomEvent('s2s:lead',{detail:name}))}catch(e){}
 }
 /* RB2B (Retention.com) visitor identification — loads only after the visitor
    accepts analytics cookies, same gate as Google Analytics. */
@@ -2411,6 +2484,7 @@ function partnerGateToggle(){
   document.getElementById('pg-yes').disabled=!document.getElementById('pg-check').checked;
 }
 function finishPartnerBook(form,source){
+  lead(formName(form));
   try{
     var fd=coFormData(form);
     if(fd.get('u')&&fd.get('f')){
@@ -2487,6 +2561,7 @@ function leadSubmit(form,key){
     openPartnerGate(form,'lead');
     return false;
   }
+  lead(formName(form));
   try{
     const fd=new FormData(form);
     if(fd.get('u')&&fd.get('f')){
@@ -2516,6 +2591,8 @@ function nlSubmit(form){
       fetch('https://service2software.activehosted.com/proc.php',{method:'POST',mode:'no-cors',body:fd}).catch(function(){});
     }
   }catch(e){}
+  track('newsletter_signup',{});
+  try{window.dispatchEvent(new CustomEvent('s2s:lead',{detail:'newsletter'}))}catch(e){}
   form.style.display='none';
   document.getElementById('nl-done').style.display='inline-flex';
   return false;
@@ -2535,6 +2612,7 @@ function calPopup(url,form){
     if(n){q.push('name='+encodeURIComponent(n));}if(e){q.push('email='+encodeURIComponent(e));}}catch(err){}}
   var full=q.length?url+(url.indexOf('?')>-1?'&':'?')+q.join('&'):url;
   LAST_CAL=full;
+  track('calendly_open',{});
   if(window.Calendly&&Calendly.initPopupWidget){Calendly.initPopupWidget({url:full});}
   else{window.open(full,'_blank');}
   return false;
@@ -2669,6 +2747,7 @@ function hfSubmit(form,w){
     openPartnerGate(form,'hf');
     return false;
   }
+  lead(formName(form));
   try{
     var fd=(w==='mil')?milFormData(form):new FormData(form);
     if(fd.get('u')&&fd.get('f')){
@@ -2694,6 +2773,7 @@ function acReset(){
   acScroll();
 }
 function acSubmit(form,w){
+  lead(formName(form));
   try{
     var fd=(w==='mil')?milFormData(form):(w==='co')?coFormData(form):new FormData(form);
     if(fd.get('u')&&fd.get('f')){
