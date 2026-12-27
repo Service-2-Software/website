@@ -1,0 +1,19 @@
+# Service 2 Software
+
+> Service 2 Software (S2S) is a 501(c)(3) nonprofit that trains transitioning US service members and military spouses for tech sales careers and places them with hiring partners through the Department of War SkillBridge program.
+
+## Pages
+
+- [Home](https://service2software.org/): What S2S does and results to date
+- [For transitioning military](https://service2software.org/military): The program, how to apply, and the application
+- [For companies](https://service2software.org/companies): How hiring partnerships work, results and an ROI calculator
+- [About](https://service2software.org/about): Mission, team and founder
+- [Resources](https://service2software.org/resources): Articles on SkillBridge and sales careers
+- [Privacy policy](https://service2software.org/privacy)
+
+## Guides
+
+- [How to qualify for SkillBridge](https://service2software.org/resources/how-to-qualify-for-skillbridge)
+- [How long the SkillBridge process takes](https://service2software.org/resources/skillbridge-process-timeline)
+- [SkillBridge myths debunked](https://service2software.org/resources/skillbridge-myths-debunked)
+- [SkillBridge application mistakes](https://service2software.org/resources/skillbridge-application-mistakes)

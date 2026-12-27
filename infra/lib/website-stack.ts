@@ -19,14 +19,19 @@ const CANONICAL_DOMAIN_NAME = SITE_DOMAIN_NAMES[0];
 /**
  * CloudFront Function (viewer-request): 301 any non-canonical host (www) to the
  * apex, preserving the path and query string. HTTP→HTTPS is still handled by
- * the viewer protocol policy, and requests on the canonical host pass through
- * untouched, so the 403/404→index.html SPA fallback keeps working.
+ * the viewer protocol policy. On the canonical host, page addresses (no file
+ * extension, e.g. /military) are served index.html straight from the edge
+ * cache; requests for files pass through untouched.
  */
 const REDIRECT_TO_APEX_FUNCTION = `
 function handler(event) {
   var request = event.request;
   var host = request.headers.host && request.headers.host.value;
   if (host === '${CANONICAL_DOMAIN_NAME}') {
+    var last = request.uri.substring(request.uri.lastIndexOf('/') + 1);
+    if (last.indexOf('.') === -1) {
+      request.uri = '/index.html';
+    }
     return request;
   }
   var params = [];
@@ -205,16 +210,18 @@ export class WebsiteStack extends cdk.Stack {
           },
         ],
       },
+      // Page addresses never reach these (see the function above), so they only
+      // cover files that don't exist, which should say so. S3 answers 403.
       errorResponses: [
         {
           httpStatus: 403,
-          responseHttpStatus: 200,
+          responseHttpStatus: 404,
           responsePagePath: "/index.html",
           ttl: cdk.Duration.minutes(5),
         },
         {
           httpStatus: 404,
-          responseHttpStatus: 200,
+          responseHttpStatus: 404,
           responsePagePath: "/index.html",
           ttl: cdk.Duration.minutes(5),
         },
@@ -230,12 +237,27 @@ export class WebsiteStack extends cdk.Stack {
      * the main sync). They are excluded from the main deployment's source
      * asset AND from its sync filter: the sync runs `s3 sync --delete`, and
      * without the filter it would prune the two objects it doesn't know about.
-     * Once the objects exist in the bucket, S3 returns 200 for them, so the
-     * CloudFront 403/404 -> /index.html SPA fallback never intercepts them.
      */
     const SEO_FILES = ["robots.txt", "sitemap.xml"];
 
-    new s3deploy.BucketDeployment(this, "DeployWebsite", {
+    /**
+     * Images and fonts. scripts/stamp-assets.mjs adds ?v=<content hash> to every
+     * reference in index.html before deploying, so a changed file gets a new
+     * address and browsers can keep each one for a year.
+     */
+    const assetsDeployment = new s3deploy.BucketDeployment(this, "DeployAssets", {
+      sources: [s3deploy.Source.asset(path.join(siteRoot, "assets"))],
+      destinationBucket: siteBucket,
+      destinationKeyPrefix: "assets",
+      cacheControl: [
+        s3deploy.CacheControl.fromString("public, max-age=31536000, immutable"),
+      ],
+      distribution,
+      distributionPaths: ["/assets/*"],
+      memoryLimit: 512,
+    });
+
+    const websiteDeployment = new s3deploy.BucketDeployment(this, "DeployWebsite", {
       sources: [
         s3deploy.Source.asset(siteRoot, {
           exclude: [
@@ -249,6 +271,15 @@ export class WebsiteStack extends cdk.Stack {
             "docs",
             "node_modules/**",
             "node_modules",
+            "assets/**",
+            "assets",
+            "tests/**",
+            "tests",
+            "scripts/**",
+            "scripts",
+            "package.json",
+            "package-lock.json",
+            "playwright.config.js",
             "*.md",
             ".gitignore",
             ".env*",
@@ -257,11 +288,18 @@ export class WebsiteStack extends cdk.Stack {
         }),
       ],
       destinationBucket: siteBucket,
-      exclude: SEO_FILES,
+      exclude: [...SEO_FILES, "assets/*"],
+      // Browsers check for a new page every time; CloudFront keeps its copy
+      // until the next deploy clears it.
+      cacheControl: [
+        s3deploy.CacheControl.fromString("public, max-age=0, s-maxage=86400, must-revalidate"),
+      ],
       distribution,
       distributionPaths: ["/*"],
       memoryLimit: 512,
     });
+    // New images and fonts must be in place before the page that uses them.
+    websiteDeployment.node.addDependency(assetsDeployment);
 
     // Asset globs don't match dot-prefixed entries, so exclude ".*" too;
     // otherwise .git/.github/.gitignore would ride into these assets.

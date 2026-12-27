@@ -31,6 +31,10 @@ jobs:
           cache: npm
           cache-dependency-path: infra/package-lock.json
 
+      - name: Version images and fonts
+        working-directory: .
+        run: node scripts/stamp-assets.mjs
+
       - name: Install infra dependencies
         run: npm ci
 
