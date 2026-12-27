@@ -52,6 +52,14 @@ test('Calendly loads on first interaction and booking opens its popup', async ({
   await expect.poll(() => page.evaluate(() => window.popups)).toEqual([expect.stringContaining('calendly.com/davidhester/30minutes')]);
 });
 
+test('with Calendly blocked, booking opens in a new tab on the click itself', async ({ page }) => {
+  await open(page, '/about', { calendly: 'blocked' });
+  await page.evaluate(() => { window.opens = []; window.open = (u) => { opens.push(u); }; });
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => calBlocked)).toBe(true);
+  expect(await page.evaluate(() => { calPopup(CAL_URLS.co, null); return opens; })).toEqual([expect.stringContaining('calendly.com/davidhester/s2s-hiring')]);
+});
+
 test('links have real addresses, and a plain click switches pages without a reload', async ({ page }) => {
   await open(page);
   await page.evaluate(() => setCookieConsent('denied'));
