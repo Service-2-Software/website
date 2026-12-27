@@ -81,6 +81,13 @@ with an ACM certificate in `us-east-1`.
 
 Push to `main` (or run **Deploy website to AWS** via `workflow_dispatch`).
 
+## Speed
+
+- Fonts are served from `assets/fonts`. Nothing from other companies loads before the visitor interacts; Calendly loads on the first tap, key press or scroll.
+- Images and fonts are cached by browsers for a year. The deploy workflow runs `node scripts/stamp-assets.mjs`, which adds `?v=<content hash>` to each address, so replacing a file under the same name works. **For a manual `cdk deploy`, run that script first and don't commit the stamped `index.html`.**
+- Add images as WebP at the size they are shown, with `width`, `height` and `loading="lazy"`.
+- `npm test` checks all of this offline.
+
 ## Security
 
 Hardening applied in `index.html` + CloudFront:
