@@ -2652,7 +2652,7 @@ const AC_GATE_CAL_URLS={
 var LAST_CAL=null;
 /* Calendly's script loads on the visitor's first tap, key press or scroll, not with the page,
    so it is ready well before anyone books and never slows the first view. */
-var calLoading=null;
+var calLoading=null,calBlocked=false;
 function loadCalendly(){
   if(calLoading)return calLoading;
   calLoading=new Promise(function(done){
@@ -2662,7 +2662,7 @@ function loadCalendly(){
     var s=document.createElement('script');
     s.async=true;s.src='https://assets.calendly.com/assets/external/widget.js';
     s.onload=done;
-    s.onerror=function(){calLoading=null;done()};
+    s.onerror=function(){calBlocked=true;done()};
     document.head.appendChild(s);
   });
   return calLoading;
@@ -2676,7 +2676,8 @@ function openCal(url){
     if(window.Calendly&&Calendly.initPopupWidget){Calendly.initPopupWidget({url:url});}
     else{window.open(url,'_blank');}
   }
-  if(window.Calendly&&Calendly.initPopupWidget){go();return}
+  /* Ready, or blocked (an ad blocker, say): open at once, in a new tab if there is no popup. */
+  if(calBlocked||(window.Calendly&&Calendly.initPopupWidget)){go();return}
   loadCalendly().then(go);
   setTimeout(go,4000);
 }
