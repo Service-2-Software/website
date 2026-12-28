@@ -110,6 +110,8 @@ Choice is stored in `localStorage` and can be changed via footer **Cookie Settin
 
 Events sent: `page_view`, `cta_click`, `button_click`, `generate_lead`, `newsletter_signup`, `calendly_open`, `calendly_booked`, `form_error`, `form_abandon`, `rage_click`, `exception`, `page_load_time`. Form contents are never read or sent. They feed the Website Analytics dashboard (`alliemedawar/website-dashboard`).
 
+**Leaving the team out:** each team member opens `https://s2score.service2software.org/team` once in every browser they use. It sets an `s2s_team` cookie for the whole domain, and Google Analytics, RB2B and Apollo then don't load there. `/team?count=1` undoes it.
+
 **Visitor identification:** RB2B (Retention.com) is installed with key `5Z6PVLHGJP6R` (`S2S_RB2B_KEY` in `index.html`). Apollo.io website tracking uses app ID `65e1f97dab78f4043bc6f260` (`S2S_APOLLO_APP_ID`). Both load only after the visitor accepts analytics cookies, and their domains are allowlisted in the CSP (meta tag + CloudFront policy).
 
 Lead/CRM data (names, emails from forms) continues to flow into ActiveCampaign separately from page analytics.
