@@ -2306,6 +2306,11 @@ var S2S_GA_ID='G-SK3FHELY0M';
 var S2S_CONSENT_KEY='s2s_cookie_consent';
 var s2sGaReady=false;
 
+/* S2S team members open https://s2score.service2software.org/team once per browser. It sets this
+   cookie for the whole domain, and nothing below then tracks or identifies that browser. */
+function isTeamBrowser(){
+  try{return /(?:^|; )s2s_team=1(?:;|$)/.test(document.cookie)}catch(e){return false}
+}
 function getCookieConsent(){
   try{return localStorage.getItem(S2S_CONSENT_KEY)}catch(e){return null}
 }
@@ -2341,7 +2346,7 @@ function applyConsentDefault(){
   });
 }
 function loadAnalytics(){
-  if(s2sGaReady||!S2S_GA_ID)return;
+  if(s2sGaReady||!S2S_GA_ID||isTeamBrowser())return;
   s2sGaReady=true;
   window.dataLayer=window.dataLayer||[];
   function gtag(){dataLayer.push(arguments)}
@@ -2359,7 +2364,7 @@ function loadAnalytics(){
    Runs only after the visitor accepts analytics cookies. Listeners are passive and events go by
    beacon, so nothing waits on them. Form contents are never read or sent. */
 function track(name,params){
-  if(!s2sGaReady||typeof gtag!=='function'||getCookieConsent()!=='granted')return;
+  if(!s2sGaReady||typeof gtag!=='function'||getCookieConsent()!=='granted'||isTeamBrowser())return;
   try{
     var p={page_location:location.origin+location.pathname,transport_type:'beacon'};
     for(var k in params)p[k]=params[k];
@@ -2431,7 +2436,7 @@ function lead(name){
    accepts analytics cookies, same gate as Google Analytics. */
 var S2S_RB2B_KEY='5Z6PVLHGJP6R';
 function loadRb2b(){
-  if(!S2S_RB2B_KEY||window.reb2b)return;
+  if(!S2S_RB2B_KEY||window.reb2b||isTeamBrowser())return;
   window.reb2b={loaded:true};
   var s=document.createElement('script');
   s.async=true;
@@ -2443,7 +2448,7 @@ function loadRb2b(){
 var S2S_APOLLO_APP_ID='65e1f97dab78f4043bc6f260';
 var s2sApolloReady=false;
 function loadApollo(){
-  if(s2sApolloReady||!S2S_APOLLO_APP_ID)return;
+  if(s2sApolloReady||!S2S_APOLLO_APP_ID||isTeamBrowser())return;
   s2sApolloReady=true;
   var n=Math.random().toString(36).substring(7);
   var o=document.createElement('script');
@@ -2478,7 +2483,7 @@ function currentPageId(){
   return ac.id.replace(/^page-/,'');
 }
 function trackPage(name,anchor){
-  if(!s2sGaReady||typeof gtag!=='function'||getCookieConsent()!=='granted')return;
+  if(!s2sGaReady||typeof gtag!=='function'||getCookieConsent()!=='granted'||isTeamBrowser())return;
   var path=urlFor(name||'home',anchor);
   gtag('event','page_view',{page_title:document.title,page_location:location.origin+path,page_path:path});
 }
