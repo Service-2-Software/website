@@ -476,6 +476,10 @@ footer{background:var(--k);border-top:2px solid var(--g);padding:72px 0 36px}
 .icell{background:var(--k);padding:52px 32px;text-align:center;transition:background .3s}
 .icell:hover{background:var(--d1)}
 .gpc:hover{transform:translateY(-4px);border-color:rgba(206,255,0,.5)!important;border-top-color:var(--g)!important}
+.abelief{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.tmgrid,.gpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.gpgrid{margin-top:52px}
+.gpc{padding:48px 40px}
 .tmc{background:var(--d1);padding:clamp(28px,3.4vw,52px) clamp(24px,3vw,46px);border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);cursor:pointer;transition:transform .3s,border-color .3s}
 .tmc:hover{transform:translateY(-4px);border-color:rgba(206,255,0,.5);border-top-color:var(--g)}
 .tmph{width:clamp(168px,20vw,240px);height:clamp(168px,20vw,240px);background:#161616;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-family:var(--fo);font-weight:700;font-size:28px;color:rgba(206,255,0,.85);margin-bottom:24px;overflow:hidden;flex-shrink:0}.tmph img{width:100%;height:100%;object-fit:cover;display:block;background:#9e9c98}
@@ -721,6 +725,19 @@ body.pgate-lock{overflow:hidden}
   .lead{grid-template-columns:1fr}
   .roi-grid{grid-template-columns:1fr;gap:40px}
   .roi-results,.roi-combined{grid-template-columns:1fr}
+  .abelief{grid-template-columns:1fr;gap:36px}
+  .tmgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .tmc{padding:20px 16px}
+  .tmph{width:100%;height:auto;aspect-ratio:1}
+  .tmn{overflow-wrap:break-word}
+  .igrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gpgrid{grid-template-columns:1fr;gap:14px}
+  .gpc{padding:36px 28px}
+  .rpc{padding:36px 22px 30px}
+  .rplogo{top:30px;right:22px;height:26px;max-width:96px}
+  .rpcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .rpcv{font-size:clamp(26px,8vw,40px)}
+  .rpq-attr{white-space:normal}
 }
 </style>
 </head>
@@ -1489,14 +1506,14 @@ body.pgate-lock{overflow:hidden}
   <!-- Philosophy — white -->
   <section class="sec sw">
     <div class="con">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center" class="rv">
+      <div class="abelief rv">
         <div>
           <div class="ey"><div class="elw"></div><span class="lw">Our Core Belief</span></div>
           <h2 class="h2w" style="margin-top:16px">Sales Is the Bridge<br>Between Service<br>and Success.</h2>
           <p class="bw" style="margin-top:20px">Every service member who transitions from public service into the private sector already has the mindset, discipline, and leadership it takes to succeed in business. Our job is to show them how to apply those skills in the world of B2B sales.</p>
           <p class="bw" style="margin-top:14px">We exist to redefine what "sales" means for the military community: not persuasion, but purpose. It's about helping people solve problems through meaningful relationships and measurable results. That belief drives everything we do, and it's why S2S exists.</p>
         </div>
-        <div><img src="/assets/img/david-hester-with-john-barrows-w900.webp" srcset="/assets/img/david-hester-with-john-barrows-w480.webp 480w, /assets/img/david-hester-with-john-barrows-w900.webp 900w" sizes="(max-width:720px) 50vw, 564px" alt="David Hester with John Barrows" style="width:100%;height:auto;display:block;max-height:640px;object-fit:cover" width="900" height="1600" loading="lazy" decoding="async"></div>
+        <div><img src="/assets/img/david-hester-with-john-barrows-w900.webp" srcset="/assets/img/david-hester-with-john-barrows-w480.webp 480w, /assets/img/david-hester-with-john-barrows-w900.webp 900w" sizes="(max-width:767px) 100vw, 564px" alt="David Hester with John Barrows" style="width:100%;height:auto;display:block;max-height:640px;object-fit:cover" width="900" height="1600" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </section>
@@ -1508,7 +1525,7 @@ body.pgate-lock{overflow:hidden}
         <div class="ey"><div class="elk"></div><span class="lk">The Current Team</span></div>
         <h2 class="h2k" style="margin-top:16px">The Team Behind<br>the Mission.</h2>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+      <div class="tmgrid">
         <div class="rv tmc" onclick="window.open('https://www.linkedin.com/in/david-a-hester/','_blank')" role="link" aria-label="David Hester on LinkedIn"><div class="tmph"><img src="/assets/team/david-crisp-w480.webp" alt="David Hester" width="240" height="240" loading="lazy" decoding="async"></div><div class="tmn">David Hester</div><div class="tmr">CEO & Founder</div><div class="tms">US Army · Infantry Officer</div><div class="tmli">View on LinkedIn &#8599;</div></div>
         <div class="rv tmc" onclick="window.open('https://www.linkedin.com/in/alliemedawar/','_blank')" role="link" aria-label="Allie Medawar on LinkedIn"><div class="tmph"><img src="/assets/team/allie-crisp-w480.webp" alt="Allie Medawar" width="240" height="240" loading="lazy" decoding="async"></div><div class="tmn">Allie Medawar</div><div class="tmr">COO</div><div class="tms">Senior Tech Leader</div><div class="tmli">View on LinkedIn &#8599;</div></div>
         <div class="rv tmc" onclick="window.open('https://www.linkedin.com/in/bkparker1/','_blank')" role="link" aria-label="Brooke Parker on LinkedIn"><div class="tmph"><img src="/assets/team/brooke-crisp-w480.webp" alt="Brooke Parker" width="240" height="240" loading="lazy" decoding="async"></div><div class="tmn">Brooke Parker</div><div class="tmr">Partner Success</div><div class="tms">US Air Force · Protocol Officer</div><div class="tmli">View on LinkedIn &#8599;</div></div>
@@ -1542,10 +1559,10 @@ body.pgate-lock{overflow:hidden}
         <div class="ey" style="justify-content:center"><span class="lk">How We Work</span></div>
         <h2 class="h2k" style="margin-top:16px">Three Guiding Principles.</h2>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:52px">
-        <div style="background:var(--d1);padding:48px 40px;position:relative;border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);transition:transform .3s,border-color .3s" class="rv gpc"><div style="font-family:var(--fd);font-weight:900;font-size:80px;color:rgba(255,255,255,.1);line-height:1;margin-bottom:-14px">1</div><h3 style="font-family:var(--fd);font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1;color:var(--w);margin-bottom:12px">Train With<br>Intention</h3><p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.52)">Sales is a craft. We partner with John Barrows, Pavilion, and Salesforce to deliver elite training, including AI fluency, that challenges every assumption about what veterans can do in a modern sales environment.</p></div>
-        <div style="background:var(--d1);padding:48px 40px;position:relative;border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);transition:transform .3s,border-color .3s" class="rv gpc"><div style="font-family:var(--fd);font-weight:900;font-size:80px;color:rgba(255,255,255,.1);line-height:1;margin-bottom:-14px">2</div><h3 style="font-family:var(--fd);font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1;color:var(--w);margin-bottom:12px">Match With<br>Purpose</h3><p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.52)">We don't place candidates. We position them. Every transition is unique, so our team aligns each candidate's skills, values, and goals with the right partner company. Every placement is strategic.</p></div>
-        <div style="background:var(--d1);padding:48px 40px;position:relative;border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);transition:transform .3s,border-color .3s" class="rv gpc"><div style="font-family:var(--fd);font-weight:900;font-size:80px;color:rgba(255,255,255,.1);line-height:1;margin-bottom:-14px">3</div><h3 style="font-family:var(--fd);font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1;color:var(--w);margin-bottom:12px">Focus On<br>Results</h3><p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.52)">A 3–4 month structured internship is a proof of performance. Our candidates build real pipeline, real relationships, and real results that lead to full-time offers before they ever leave the military.</p></div>
+      <div class="gpgrid">
+        <div style="background:var(--d1);position:relative;border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);transition:transform .3s,border-color .3s" class="rv gpc"><div style="font-family:var(--fd);font-weight:900;font-size:80px;color:rgba(255,255,255,.1);line-height:1;margin-bottom:-14px">1</div><h3 style="font-family:var(--fd);font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1;color:var(--w);margin-bottom:12px">Train With<br>Intention</h3><p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.52)">Sales is a craft. We partner with John Barrows, Pavilion, and Salesforce to deliver elite training, including AI fluency, that challenges every assumption about what veterans can do in a modern sales environment.</p></div>
+        <div style="background:var(--d1);position:relative;border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);transition:transform .3s,border-color .3s" class="rv gpc"><div style="font-family:var(--fd);font-weight:900;font-size:80px;color:rgba(255,255,255,.1);line-height:1;margin-bottom:-14px">2</div><h3 style="font-family:var(--fd);font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1;color:var(--w);margin-bottom:12px">Match With<br>Purpose</h3><p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.52)">We don't place candidates. We position them. Every transition is unique, so our team aligns each candidate's skills, values, and goals with the right partner company. Every placement is strategic.</p></div>
+        <div style="background:var(--d1);position:relative;border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--g);transition:transform .3s,border-color .3s" class="rv gpc"><div style="font-family:var(--fd);font-weight:900;font-size:80px;color:rgba(255,255,255,.1);line-height:1;margin-bottom:-14px">3</div><h3 style="font-family:var(--fd);font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1;color:var(--w);margin-bottom:12px">Focus On<br>Results</h3><p style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.52)">A 3–4 month structured internship is a proof of performance. Our candidates build real pipeline, real relationships, and real results that lead to full-time offers before they ever leave the military.</p></div>
       </div>
     </div>
   </section>

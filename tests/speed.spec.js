@@ -75,3 +75,13 @@ test('links have real addresses, and a plain click switches pages without a relo
   await page.locator('footer a', { hasText: 'Cookie Settings' }).click();
   await expect(page.locator('#cookie-banner')).toHaveClass(/show/);
 });
+
+test('no page runs off the side of a phone', async ({ page }) => {
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const url of ['/', '/military', '/companies', '/about', '/resources', '/privacy']) {
+      await open(page, url);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${url} at ${width}px`).toBeLessThanOrEqual(width);
+    }
+  }
+});
